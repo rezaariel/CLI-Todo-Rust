@@ -1,7 +1,9 @@
-use std::{path::{self, PathBuf}, result};
-use clap::builder::Str;
-use serde::{Deserialize, Serialize, de::value::Error};
-use serde_json::{json, to_string};
+use std::path::PathBuf;
+use clap::{Parser, Subcommand};
+use serde::{Deserialize, Serialize};
+
+
+
 
 #[derive(Deserialize, Serialize, Debug)]
 struct TodoItem {
@@ -9,6 +11,22 @@ struct TodoItem {
     title:  String,
     done: bool,
 }
+
+#[derive(Parser)]
+struct Cli {
+    #[command(subcommand)]
+    command: Commands, 
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    Add{title: String},
+    List, 
+    Done{id: u32},
+    Delete{id: u32},
+    
+}
+
 
 fn get_todo_path () -> Result<PathBuf, String> {
     let mut path:PathBuf = dirs::home_dir().ok_or("pesan error".to_string())?;
@@ -32,6 +50,41 @@ fn save (todos: &[TodoItem]) -> Result<(), String>{
     Ok(std::fs::write(&path, json).map_err(|e| e.to_string())?)
 }
 
-fn main (){
+fn main () -> Result<(), String>{
+    let cli = Cli::parse();
+    let mut todos:Vec<TodoItem> = load()?;
+    match cli.command {
+         Commands::Add { title } => {let id = (todos.len() + 1) as u32;  
+            todos.push(TodoItem{id, title, done: false}); 
+            save(&todos)?;
+        },
+         Commands::List => {
+            if todos.is_empty(){
+                println!("this is empty")
+            } else {
+                for item in &todos  {
+                    let status = if item.done{"[x]"}
+                    else{
+                        "[ ]"
+                    };
+                    println!("{} {}.{}", status, item.id, item.title )
+                }
+            }
+
+         },
+         Commands::Done { id} => {
+            for item in &mut todos {
+                if item.id == id {
+                    item.done = true;
+                    break;
+                }
+            }
+            save(&todos)?;
+         },
+         Commands::Delete { id } => {todos.retain(|item| id != item.id);
+            save(&todos)?;
+        },
+    };
+    Ok(())
 }
     
