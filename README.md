@@ -1,4 +1,6 @@
-# belajar_rust
+# CLI App
+
+![Study Project](https://img.shields.io/badge/Study-Project-green) [![GitHub Repo](https://img.shields.io/badge/Github-Repo-yellow?logo=github)](https://github.com/rezaariel/CLI-Todo-Rust)
 
 CLI to-do list sederhana yang saya buat untuk latihan dasar Rust: _parsing_ argumen terminal, _error handling_ pakai `Result` (sengaja tanpa `.unwrap()`), dan simpan data ke file JSON lokal.
 
